@@ -1,0 +1,31 @@
+services:
+  todo-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - TODO_DATA_DIR=/app/data
+      - VAPID_SUBJECT=mailto:admin@localhost
+    volumes:
+      - todo-data:/app/data
+    restart: unless-stopped
+
+  reminder-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["node", "worker.js"]
+    environment:
+      - TODO_DATA_DIR=/app/data
+      - VAPID_SUBJECT=mailto:admin@localhost
+      - WORKER_INTERVAL_MS=30000
+    volumes:
+      - todo-data:/app/data
+    depends_on:
+      - todo-app
+    restart: unless-stopped
+
+volumes:
+  todo-data:

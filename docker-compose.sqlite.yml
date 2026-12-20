@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  todo-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runner
+    ports:
+      - "3000:3000"
+    environment:
+      # SQLite database file in container volume
+      - DATABASE_URL=./todo.db
+    volumes:
+      # Persist data to host machine
+      - ./todo.db:/app/todo.db
+    restart: unless-stopped
+
+# This docker-compose uses ONLY local SQLite
+# No external services, no signup required
+# Run with: docker-compose -f docker-compose.sqlite.yml up -d
